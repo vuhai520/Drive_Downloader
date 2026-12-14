@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="session" content="__SESSION__">
+<title>Drive Media Downloader</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<header><div class="bar">
+<h1><img src="/logo.svg" width="38" height="38" alt="">Drive Media Downloader</h1>
+<span id="online" role="status">Đang kết nối</span>
+</div></header>
+<main>
+<section class="card settings">
+<h2><svg viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>Cấu hình tải xuống</h2>
+<div class="switcher" role="group" aria-label="Nguồn">
+<button id="remoteTab" aria-pressed="true">Google Drive</button>
+<button id="localTab" aria-pressed="false">Tệp trên máy</button>
+</div>
+<div id="remote">
+<div class="row"><label for="urls">Liên kết hoặc ID tệp</label><small id="counter">0 / 50</small></div>
+<textarea rows="3" id="urls" autocomplete="off" placeholder="Dán một hoặc nhiều liên kết Drive, cách nhau bằng dấu phẩy hoặc xuống dòng" spellcheck="false" maxlength="100000"></textarea>
+<details id="access"><summary><span>Quyền truy cập Drive</span><small id="auth">Chưa kết nối</small></summary>
+<div class="inside">
+<p id="accessHint">Dùng OAuth cho tệp được chia sẻ với bạn. API key chỉ dành cho tệp công khai.</p>
+<button id="signIn" hidden>Đăng nhập Google</button>
+<div id="publicKey"><label for="key">API key của dự án đã bật Drive API</label>
+<div class="field"><input type="password" id="key" placeholder="Chỉ giữ trong phiên này" autocomplete="off" maxlength="160"><button id="useKey">Kết nối</button></div></div>
+<button id="disconnect" hidden>Ngắt kết nối</button>
+</div></details>
+</div>
+<div id="local" hidden>
+<label for="source">PDF, ảnh hoặc danh sách trang JSON</label>
+<div class="field"><input id="source" placeholder="Đường dẫn đầy đủ đến tệp" autocomplete="off"><button id="pickFile" hidden>Chọn tệp</button></div>
+<p>Chỉ xử lý nội dung bạn được phép sử dụng. Dùng manifest JSON để ghép nhiều trang và đặt lớp chữ theo tọa độ.</p>
+</div>
+<div class="block" id="videoSettings">
+<h3><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Video</h3>
+<div class="two"><div><label for="video">Độ phân giải</label>
+<select id="video"><option value="best">Tốt nhất · bản gốc</option><option>1080p</option><option>720p</option><option>360p</option></select></div>
+<div><div class="row"><label for="threads">Luồng tải</label><output id="num" for="threads">4</output></div>
+<input type="range" min="1" max="16" value="4" id="threads"></div></div>
+<p id="videoHint" hidden>Tải đủ tệp gốc rồi giới hạn chiều cao trên máy. Video nhỏ hơn được giữ nguyên.</p>
+</div>
+<div class="block">
+<h3><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H5V3zM14 3v6h5M9 13h6m-6 4h4"/></svg>Tài liệu PDF</h3>
+<div class="two"><div><label for="pdf">Chất lượng</label>
+<select id="pdf"><option value="auto">Tốt nhất · tự động</option><option value="original">Original PDF</option><option value="lossless">Lossless</option><option value="high">High Quality</option><option value="balanced">Balanced</option><option value="compact">Compact</option></select></div>
+<div><label for="paper">Khổ trang từ ảnh</label><select id="paper"><option value="auto">Tự động</option><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option><option>16:9</option><option>4:3</option></select></div></div>
+<p id="modeHint"></p>
+<div class="checks" id="search">
+<label><input type="checkbox" checked id="text">Text Layer</label>
+<label><input type="checkbox" id="useOcr">OCR dự phòng</label>
+<select id="ocr" aria-label="Ngôn ngữ OCR" hidden><option value="vie+eng">Việt + Anh</option><option value="vie">Việt</option><option value="eng">Anh</option></select>
+</div>
+<p id="ocrHint" hidden></p>
+<details id="extra"><summary>Đối chiếu số trang</summary>
+<label for="expected">Số trang dự kiến của mỗi PDF</label>
+<input id="expected" type="number" min="1" max="20000" placeholder="Để trống nếu chưa biết"></details>
+</div>
+<div class="block">
+<label for="folder">Thư mục lưu</label>
+<div class="field"><input id="folder" autocomplete="off" placeholder="Thư mục Downloads"><button id="pickFolder" hidden>Chọn</button></div>
+</div>
+<div id="error" role="alert" hidden></div>
+<button id="add" class="primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm vào hàng đợi</button>
+</section>
+<div class="right">
+<section class="card queue">
+<div class="row wrap"><h2><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></svg>Hàng đợi <span id="count">0</span></h2>
+<div class="actions"><button id="clear" disabled>Dọn đã xong</button><button id="stop" class="danger" disabled>Hủy tất cả</button></div></div>
+<div id="empty">
+<svg viewBox="0 0 200 132" class="art" aria-hidden="true">
+<defs><linearGradient id="back" x1="0" x2=".8" y2="1"><stop stop-color="#8088ff"/><stop offset="1" stop-color="#4646b7"/></linearGradient>
+<linearGradient id="front" x1="0" x2=".5" y2="1"><stop stop-color="#a2a4ff"/><stop offset="1" stop-color="#535ddd"/></linearGradient></defs>
+<ellipse cx="100" cy="119" rx="70" ry="7" fill="#080d20"/>
+<path d="M35 56q0-7 7-7h35l11 10h69q8 0 8 8l-9 42q-1 6-8 6H52q-7 0-8-6z" fill="url(#back)"/>
+<g transform="rotate(-12 83 65)"><rect x="57" y="23" width="56" height="72" rx="7" fill="#c7d2ff"/><path d="M68 39h30M68 48h18m-18 9h26" stroke="#7686dd" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="rotate(9 126 63)"><rect x="97" y="34" width="59" height="50" rx="7" fill="#7395ff" stroke="#adbdff" stroke-width="2"/><path d="m120 46 16 9-16 10z" fill="white"/></g>
+<path d="M38 77q-2-8 7-8h110q9 0 7 8l-6 33q-1 7-8 7H52q-7 0-8-7z" fill="url(#front)"/>
+<path d="M100 80v23m-9-9 9 9 9-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 25v12m-6-6h12m141-13v10m-5-5h10m1 66v8m-4-4h8" stroke="#939aff" stroke-width="2" stroke-linecap="round"/>
+</svg>
+<h3>Chưa có tác vụ</h3><p>Thêm liên kết Drive hoặc chọn tệp trên máy để bắt đầu.</p></div>
+<div id="list"></div>
+</section>
+<section class="card" id="detail" hidden>
+<h2>Thông tin tệp</h2><h3 id="name"></h3>
+<div id="stage"></div><progress id="bar" max="100" value="0"></progress>
+<dl id="metrics"></dl>
+<div id="out" hidden><p id="filename"></p><div class="actions" id="openActions"><button id="open">Mở tệp</button><button id="openFolder">Mở thư mục</button></div></div>
+</section>
+<section class="card logs"><h2><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Nhật ký tác vụ</h2><pre id="logs" tabindex="0">Chọn một tác vụ để xem nhật ký.</pre></section>
+</div>
+</main>
+</body></html>

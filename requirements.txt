@@ -1,0 +1,5 @@
+Pillow>=11.3,<14
+PyMuPDF>=1.26.6,<1.28
+pikepdf>=10.18.4,<11
+img2pdf==0.6.3
+imageio-ffmpeg==0.6.0

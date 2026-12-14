@@ -1,0 +1,16 @@
+{
+  "count": 1,
+  "layout": "yxhw",
+  "pages": [
+    {
+      "index": 1,
+      "image": "trang-1.png",
+      "text": "chu-1.json",
+      "size_pt": [
+        720,
+        405
+      ],
+      "sha256": "00ae332beb3a4178c4c6da530dab733a7f3f43cb77a3c8b593bc683b5ee5d340"
+    }
+  ]
+}
